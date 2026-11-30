@@ -274,30 +274,45 @@
   function bind() {
     const bookForm = document.querySelector("#studyBookForm");
     if (bookForm) {
-      bookForm.onsubmit = event => {
-        event.preventDefault();
+      let editingBookId = null;
 
-        const status = document.querySelector("#bookStatus").value;
-        const startDate = document.querySelector("#bookStart").value;
-        let endDate = document.querySelector("#bookEnd").value;
+bookForm.onsubmit = event => {
+  event.preventDefault();
 
-        if (status === "completed" && !endDate) {
-          endDate = today();
-        }
+  const status = document.querySelector("#bookStatus").value;
+  const startDate = document.querySelector("#bookStart").value;
+  let endDate = document.querySelector("#bookEnd").value;
 
-        data.books.push({
-          id: String(Date.now()),
-          title: document.querySelector("#bookTitle").value.trim(),
-          author: document.querySelector("#bookAuthor").value.trim(),
-          category: document.querySelector("#bookCategory").value,
-          status,
-          startDate,
-          endDate
-        });
+  if (status === "completed" && !endDate) {
+    endDate = today();
+  }
 
-        saveData();
-        window.VivaStudies.refresh();
-      };
+  const bookData = {
+    title: document.querySelector("#bookTitle").value.trim(),
+    author: document.querySelector("#bookAuthor").value.trim(),
+    category: document.querySelector("#bookCategory").value,
+    status,
+    startDate,
+    endDate
+  };
+
+  if (editingBookId) {
+    const book = data.books.find(b => b.id === editingBookId);
+    if (book) {
+      Object.assign(book, bookData);
+    }
+    editingBookId = null;
+    bookForm.querySelector('button[type="submit"]').textContent = "Cadastrar livro";
+  } else {
+    data.books.push({
+      id: String(Date.now()),
+      ...bookData
+    });
+  }
+
+  saveData();
+  window.VivaStudies.refresh();
+};
     }
 
     const goalsForm = document.querySelector("#studyGoalsForm");
