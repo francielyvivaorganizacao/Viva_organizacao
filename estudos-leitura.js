@@ -141,7 +141,8 @@
                 </small>
               </div>
               <div class="finance-row-value">
-                <button class="delete-link" data-book-delete="${book.id}">Excluir</button>
+                <button class="secondary-btn" data-book-edit="${book.id}">Editar</button>
+<button class="delete-link" data-book-delete="${book.id}">Excluir</button>
               </div>
             </div>
           `).join("") : '<div class="empty-note">Sua biblioteca ainda está vazia.</div>'}
