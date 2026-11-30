@@ -272,45 +272,131 @@
   }
 
   function bind() {
-    const bookForm = document.querySelector("#studyBookForm");
-    if (bookForm) {
-      let editingBookId = null;
+  const bookForm = document.querySelector("#studyBookForm");
+  let editingBookId = null;
 
-bookForm.onsubmit = event => {
-  event.preventDefault();
+  if (bookForm) {
+    bookForm.onsubmit = event => {
+      event.preventDefault();
 
-  const status = document.querySelector("#bookStatus").value;
-  const startDate = document.querySelector("#bookStart").value;
-  let endDate = document.querySelector("#bookEnd").value;
+      const status = document.querySelector("#bookStatus").value;
+      const startDate = document.querySelector("#bookStart").value;
+      let endDate = document.querySelector("#bookEnd").value;
 
-  if (status === "completed" && !endDate) {
-    endDate = today();
+      if (status === "completed" && !endDate) {
+        endDate = today();
+      }
+
+      const bookData = {
+        title: document.querySelector("#bookTitle").value.trim(),
+        author: document.querySelector("#bookAuthor").value.trim(),
+        category: document.querySelector("#bookCategory").value,
+        status,
+        startDate,
+        endDate
+      };
+
+      if (editingBookId) {
+        const book = data.books.find(b => b.id === editingBookId);
+        if (book) {
+          Object.assign(book, bookData);
+        }
+
+        editingBookId = null;
+        bookForm.querySelector('button[type="submit"]').textContent = "Cadastrar livro";
+      } else {
+        data.books.push({
+          id: String(Date.now()),
+          ...bookData
+        });
+      }
+
+      saveData();
+      window.VivaStudies.refresh();
+    };
   }
 
-  const bookData = {
-    title: document.querySelector("#bookTitle").value.trim(),
-    author: document.querySelector("#bookAuthor").value.trim(),
-    category: document.querySelector("#bookCategory").value,
-    status,
-    startDate,
-    endDate
-  };
+  document.querySelectorAll("[data-book-edit]").forEach(button => {
+    button.onclick = () => {
+      const book = data.books.find(b => b.id === button.dataset.bookEdit);
+      if (!book) return;
 
-  if (editingBookId) {
-    const book = data.books.find(b => b.id === editingBookId);
-    if (book) {
-      Object.assign(book, bookData);
-    }
-    editingBookId = null;
-    bookForm.querySelector('button[type="submit"]').textContent = "Cadastrar livro";
-  } else {
-    data.books.push({
-      id: String(Date.now()),
-      ...bookData
-    });
+      editingBookId = book.id;
+
+      document.querySelector("#bookTitle").value = book.title || "";
+      document.querySelector("#bookAuthor").value = book.author || "";
+      document.querySelector("#bookCategory").value = book.category || "";
+      document.querySelector("#bookStatus").value = book.status || "not_started";
+      document.querySelector("#bookStart").value = book.startDate || "";
+      document.querySelector("#bookEnd").value = book.endDate || "";
+
+      bookForm.querySelector('button[type="submit"]').textContent = "Salvar alterações";
+
+      document.querySelector("#studyBookForm").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-book-delete]").forEach(button => {
+    button.onclick = () => {
+      if (confirm("Excluir este livro da biblioteca?")) {
+        data.books = data.books.filter(book => book.id !== button.dataset.bookDelete);
+        saveData();
+        window.VivaStudies.refresh();
+      }
+    };
+  });
+
+  const goalsForm = document.querySelector("#studyGoalsForm");
+  if (goalsForm) {
+    goalsForm.onsubmit = event => {
+      event.preventDefault();
+
+      data.goals = {
+        daily: Number(document.querySelector("#dailyGoal").value),
+        weekly: Number(document.querySelector("#weeklyGoal").value)
+      };
+
+      saveData();
+      window.VivaStudies.refresh();
+      alert("Metas atualizadas!");
+    };
   }
 
-  saveData();
+  const logForm = document.querySelector("#studyLogForm");
+  if (logForm) {
+    logForm.onsubmit = event => {
+      event.preventDefault();
+
+      data.studies.push({
+        id: String(Date.now()),
+        type: document.querySelector("#studyType").value,
+        name: document.querySelector("#studyName").value.trim(),
+        content: document.querySelector("#studyContent").value.trim(),
+        date: document.querySelector("#studyDate").value,
+        minutes: Number(document.querySelector("#studyMinutes").value || 0),
+        questions: Number(document.querySelector("#studyQuestions").value || 0)
+      });
+
+      saveData();
+      window.VivaStudies.refresh();
+    };
+  }
+
+  document.querySelectorAll("[data-study-delete]").forEach(button => {
+    button.onclick = () => {
+      if (confirm("Excluir este registro de estudo?")) {
+        data.studies = data.studies.filter(
+          study => study.id !== button.dataset.studyDelete
+        );
+        saveData();
+        window.VivaStudies.refresh();
+      }
+    };
+  });
+}
   window.VivaStudies.refresh();
 };
     }
@@ -357,6 +443,23 @@ bookForm.onsubmit = event => {
           window.VivaStudies.refresh();
         }
       };
+      document.querySelectorAll("[data-book-edit]").forEach(button => {
+  button.onclick = () => {
+    const book = data.books.find(b => b.id === button.dataset.bookEdit);
+    if (!book) return;
+
+    editingBookId = book.id;
+
+    document.querySelector("#bookTitle").value = book.title || "";
+    document.querySelector("#bookAuthor").value = book.author || "";
+    document.querySelector("#bookCategory").value = book.category || "";
+    document.querySelector("#bookStatus").value = book.status || "not_started";
+    document.querySelector("#bookStart").value = book.startDate || "";
+    document.querySelector("#bookEnd").value = book.endDate || "";
+
+    bookForm.querySelector('button[type="submit"]').textContent = "Salvar alterações";
+  };
+});
     });
 
     document.querySelectorAll("[data-study-delete]").forEach(button => {
