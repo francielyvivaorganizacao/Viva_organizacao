@@ -357,6 +357,23 @@ bookForm.onsubmit = event => {
           window.VivaStudies.refresh();
         }
       };
+      document.querySelectorAll("[data-book-edit]").forEach(button => {
+  button.onclick = () => {
+    const book = data.books.find(b => b.id === button.dataset.bookEdit);
+    if (!book) return;
+
+    editingBookId = book.id;
+
+    document.querySelector("#bookTitle").value = book.title || "";
+    document.querySelector("#bookAuthor").value = book.author || "";
+    document.querySelector("#bookCategory").value = book.category || "";
+    document.querySelector("#bookStatus").value = book.status || "not_started";
+    document.querySelector("#bookStart").value = book.startDate || "";
+    document.querySelector("#bookEnd").value = book.endDate || "";
+
+    bookForm.querySelector('button[type="submit"]').textContent = "Salvar alterações";
+  };
+});
     });
 
     document.querySelectorAll("[data-study-delete]").forEach(button => {
