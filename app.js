@@ -5,7 +5,7 @@ const modules = [
   {id:"escritorio",name:"Financeiro do escritório",icon:"▤",desc:"Receitas e despesas",color:"#fff2e8",tone:"#c47b4d"},
   {id:"clientes",name:"Clientes e arquivos",icon:"♧",desc:"Cadastros e documentos",color:"#f0edff",tone:"#7969c0"},
   {id:"fiscal",name:"Agenda fiscal",icon:"▣",desc:"Obrigações e prazos",color:"#eaf1ff",tone:"#4778c7"},
-  {id:"estudos",name:"Estudos e leitura",icon:"⌑",desc:"Aprendizado e livros",color:"#fff5e4",tone:"#b18431"},
+  {id:"estudos",name:"Leitura",icon:"⌑",desc:"Minha biblioteca e acompanhamento das leituras",color:"#fff5e4",tone:"#b18431"},
   {id:"casa",name:"Casa e família",icon:"⌂",desc:"Organização doméstica",color:"#eaf6f0",tone:"#4b9a79"},
   {id:"metas",name:"Metas e planejamento",icon:"◎",desc:"Objetivos e progresso",color:"#fff0f1",tone:"#c87583"},
   {id:"notas",name:"Anotações",icon:"✎",desc:"Ideias e registros",color:"#f0f2f6",tone:"#78839a"}
