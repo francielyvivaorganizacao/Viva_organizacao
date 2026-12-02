@@ -64,3 +64,97 @@
   text-decoration: line-through;
   color: #9aa3b4;
 }
+
+/* Tela de login VIVA */
+#viva-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #f5f7fb, #eeeaff);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 38px;
+  background: #fff;
+  border: 1px solid #e7eaf1;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(35, 52, 87, .10);
+}
+
+.login-logo {
+  color: #263d72;
+  font: 800 30px Manrope, sans-serif;
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+}
+
+.login-card h1 {
+  color: #26324a;
+  font: 800 25px Manrope, sans-serif;
+  margin: 0 0 10px;
+}
+
+.login-card > p {
+  color: #78839a;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+#loginForm {
+  display: grid;
+  gap: 10px;
+}
+
+#loginForm label {
+  color: #26324a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#loginForm input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e7eaf1;
+  border-radius: 10px;
+  font: 13px 'DM Sans', sans-serif;
+  margin-bottom: 8px;
+}
+
+#loginForm input:focus {
+  outline: 2px solid #d9d2fa;
+  border-color: #8b78d6;
+}
+
+#loginButton {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  background: #263d72;
+  color: white;
+  font: 600 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+#loginButton:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#loginMensagem {
+  color: #bd5555;
+  font-size: 12px;
+  min-height: 18px;
+  margin: 5px 0 0;
+}
+
+@media(max-width: 480px) {
+  .login-card {
+    padding: 27px 22px;
+  }
+}
