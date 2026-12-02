@@ -400,25 +400,7 @@
 
     
 
-    const logForm = document.querySelector("#studyLogForm");
-    if (logForm) {
-      logForm.onsubmit = event => {
-        event.preventDefault();
-
-        data.studies.push({
-          id: String(Date.now()),
-          type: document.querySelector("#studyType").value,
-          name: document.querySelector("#studyName").value.trim(),
-          content: document.querySelector("#studyContent").value.trim(),
-          date: document.querySelector("#studyDate").value,
-          minutes: Number(document.querySelector("#studyMinutes").value || 0),
-          questions: Number(document.querySelector("#studyQuestions").value || 0)
-        });
-
-        saveData();
-        window.VivaStudies.refresh();
-      };
-    }
+    
 
     document.querySelectorAll("[data-book-delete]").forEach(button => {
       button.onclick = () => {
