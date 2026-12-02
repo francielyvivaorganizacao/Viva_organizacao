@@ -398,19 +398,7 @@
   });
 
 
-    const goalsForm = document.querySelector("#studyGoalsForm");
-    if (goalsForm) {
-      goalsForm.onsubmit = event => {
-        event.preventDefault();
-        data.goals = {
-          daily: Number(document.querySelector("#dailyGoal").value),
-          weekly: Number(document.querySelector("#weeklyGoal").value)
-        };
-        saveData();
-        window.VivaStudies.refresh();
-        alert("Metas atualizadas!");
-      };
-    }
+    
 
     const logForm = document.querySelector("#studyLogForm");
     if (logForm) {
