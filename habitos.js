@@ -80,14 +80,15 @@ let editingId = null;
         String(date.getDate()).padStart(2, "0")
       ].join("-");
 
-      const count = habits.filter(h => isCompleted(h, key)).length;
+            const count = habits.filter(h => isCompleted(h, key)).length;
       history.push({ key, count });
-          const [year, month] = selectedMonth.split("-").map(Number);
+    }
+
+    const [year, month] = selectedMonth.split("-").map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
     const firstDay = (new Date(year, month - 1, 1).getDay() + 6) % 7;
 
     const monthDays = [];
-
     let monthlyCompleted = 0;
 
     for (let day = 1; day <= daysInMonth; day++) {
@@ -99,7 +100,6 @@ let editingId = null;
 
       const count = habits.filter(h => isCompleted(h, key)).length;
       monthlyCompleted += count;
-
       monthDays.push({ key, day, count });
     }
 
@@ -110,8 +110,7 @@ let editingId = null;
 
     const monthName = new Date(year, month - 1, 1)
       .toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-    }
-
+    
     return `
       <div class="notice">
         Cuide da sua rotina um dia de cada vez. Marque cada hábito quando concluir.
