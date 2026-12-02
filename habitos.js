@@ -21,8 +21,9 @@
   }
 
   let habits = loadData();
-  let selectedDate = today();
-  let editingId = null;
+let selectedDate = today();
+let selectedMonth = today().slice(0, 7);
+let editingId = null;
 
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits }));
