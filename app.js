@@ -8,7 +8,7 @@ const modules = [
   {id:"estudos",name:"Leitura",icon:"⌑",desc:"Minha biblioteca e acompanhamento das leituras",color:"#fff5e4",tone:"#b18431"},
   {id:"casa",name:"Casa e família",icon:"⌂",desc:"Organização doméstica",color:"#eaf6f0",tone:"#4b9a79"},
   {id:"metas",name:"Metas e planejamento",icon:"◎",desc:"Objetivos e progresso",color:"#fff0f1",tone:"#c87583"},
-  {id:"notas",name:"Anotações",icon:"✎",desc:"Ideias e registros",color:"#f0f2f6",tone:"#78839a"}
+  {id:"marketing",name:"Marketing do Instagram",icon:"◎",desc:"Planejamento e conteúdo",color:"#f0edff",tone:"#7969c0"}
 ];
 const $ = s => document.querySelector(s);
 let current = "inicio";
