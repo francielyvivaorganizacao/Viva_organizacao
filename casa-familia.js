@@ -43,7 +43,8 @@
 
   let tab = 'routine';
   let filter = 'all';
-
+  let editingEventId = null;
+  
   function save() {
     localStorage.setItem(KEY, JSON.stringify(data));
     const note = $('#casaSaveNote');
@@ -170,82 +171,101 @@
     </section>`;
   }
 
-  function eventPanel() {
-    const events = [...data.events].sort((a, b) =>
-      `${a.date}${a.time || ''}`.localeCompare(`${b.date}${b.time || ''}`)
-    );
+  
+function eventPanel() {
+  const events = [...data.events].sort((a, b) =>
+    `${a.date}${a.time || ''}`.localeCompare(`${b.date}${b.time || ''}`)
+  );
 
-    return `<section class="panel">
-      <h2>Organização familiar</h2>
-      <p class="storage-note">
-        Registre consultas, compromissos, reuniões e datas importantes.
-      </p>
+  const editing = data.events.find(e => e.id === editingEventId);
 
-      <form id="casaEventForm" class="finance-form">
-        <div class="form-field">
-          <label class="field">Compromisso</label>
-          <input class="field" name="title" required maxlength="100"
-            placeholder="Ex.: consulta médica">
+  const types = ['Compromisso', 'Consulta', 'Reunião', 'Data importante', 'Outro'];
+
+  return `<section class="panel">
+    <h2>Organização familiar</h2>
+    <p class="storage-note">
+      Registre consultas, compromissos, reuniões e datas importantes.
+    </p>
+
+    <form id="casaEventForm" class="finance-form">
+      <div class="form-field">
+        <label class="field">Compromisso</label>
+        <input class="field" name="title" required maxlength="100"
+          placeholder="Ex.: consulta médica"
+          value="${esc(editing?.title || '')}">
+      </div>
+
+      <div class="form-field">
+        <label class="field">Tipo</label>
+        <select class="field" name="type">
+          ${types.map(type => `
+            <option ${editing?.type === type ? 'selected' : ''}>${type}</option>
+          `).join('')}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label class="field">Data</label>
+        <input class="field" name="date" type="date" required
+          value="${esc(editing?.date || today())}">
+      </div>
+
+      <div class="form-field">
+        <label class="field">Horário</label>
+        <input class="field" name="time" type="time"
+          value="${esc(editing?.time || '')}">
+      </div>
+
+      <div class="form-field">
+        <label class="field">Observação</label>
+        <input class="field" name="note" maxlength="180"
+          placeholder="Local, documentos ou lembrete"
+          value="${esc(editing?.note || '')}">
+      </div>
+
+      <div class="finance-form-actions">
+        <button class="primary-btn" type="submit">
+          ${editing ? 'Salvar alterações' : 'Adicionar compromisso'}
+        </button>
+
+        ${editing ? `
+          <button class="secondary-btn" type="button" id="casaCancelEdit">
+            Cancelar edição
+          </button>
+        ` : ''}
+      </div>
+    </form>
+
+    <h3>Compromissos cadastrados</h3>
+
+    ${events.length ? events.map(e => `
+      <div class="item-row ${e.done ? 'is-done' : ''}">
+        <div>
+          <strong>${esc(e.title)}</strong>
+          <small>
+            ${esc(e.type)} · ${dateBR(e.date)}
+            ${e.time ? ` às ${esc(e.time)}` : ''}
+            ${e.note ? ` · ${esc(e.note)}` : ''}
+          </small>
         </div>
 
-        <div class="form-field">
-          <label class="field">Tipo</label>
-          <select class="field" name="type">
-            <option>Compromisso</option>
-            <option>Consulta</option>
-            <option>Reunião</option>
-            <option>Data importante</option>
-            <option>Outro</option>
-          </select>
-        </div>
+        <label class="casa-check">
+          <input type="checkbox" data-event-done="${e.id}"
+            ${e.done ? 'checked' : ''}>
+          <span>Concluído</span>
+        </label>
 
-        <div class="form-field">
-          <label class="field">Data</label>
-          <input class="field" name="date" type="date" required value="${today()}">
-        </div>
+        <button class="secondary-btn" type="button"
+          data-event-edit="${e.id}">Editar</button>
 
-        <div class="form-field">
-          <label class="field">Horário</label>
-          <input class="field" name="time" type="time">
-        </div>
+        <button class="delete-link" type="button"
+          data-event-delete="${e.id}">Excluir</button>
+      </div>
+    `).join('') : '<p class="empty-note">Nenhum compromisso cadastrado.</p>'}
+  </section>`;
+}
 
-        <div class="form-field">
-          <label class="field">Observação</label>
-          <input class="field" name="note" maxlength="180"
-            placeholder="Local, documentos ou lembrete">
-        </div>
-
-        <div class="finance-form-actions">
-          <button class="primary-btn" type="submit">Adicionar compromisso</button>
-        </div>
-      </form>
-
-      <h3>Compromissos cadastrados</h3>
-
-      ${events.length ? events.map(e => `
-        <div class="item-row ${e.done ? 'is-done' : ''}">
-  <div>
-    <strong>${esc(e.title)}</strong>
-    <small>
-      ${esc(e.type)} · ${dateBR(e.date)}
-      ${e.time ? ` às ${esc(e.time)}` : ''}
-      ${e.note ? ` · ${esc(e.note)}` : ''}
-    </small>
-  </div>
-
-  <label class="casa-check">
-    <input type="checkbox" data-event-done="${e.id}"
-      ${e.done ? 'checked' : ''}>
-    <span>Concluído</span>
-  </label>
-
-  <button class="delete-link" type="button"
-    data-event-delete="${e.id}">Excluir</button>
-</div>
-      `).join('') : '<p class="empty-note">Nenhum compromisso cadastrado.</p>'}
-    </section>`;
-  }
-
+  
   function weekPanel() {
     const monday = new Date();
     const day = monday.getDay();
@@ -519,24 +539,40 @@
       render();
     });
 
-    const eventFormEl = $('#casaEventForm');
+    
+const eventFormEl = $('#casaEventForm');
 
-    if (eventFormEl) eventFormEl.addEventListener('submit', e => {
-      e.preventDefault();
-      const f = new FormData(eventFormEl);
+if (eventFormEl) eventFormEl.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(eventFormEl);
 
-      data.events.push({
-        id: uid(),
-        title: String(f.get('title')).trim(),
-        type: f.get('type'),
-        date: f.get('date'),
-        time: f.get('time'),
-        note: String(f.get('note') || '').trim()
-      });
+  const eventData = {
+    title: String(f.get('title')).trim(),
+    type: f.get('type'),
+    date: f.get('date'),
+    time: f.get('time'),
+    note: String(f.get('note') || '').trim()
+  };
 
-      save();
-      render();
+  if (editingEventId) {
+    const event = data.events.find(x => x.id === editingEventId);
+
+    if (event) {
+      Object.assign(event, eventData);
+    }
+  } else {
+    data.events.push({
+      id: uid(),
+      ...eventData,
+      done: false
     });
+  }
+
+  editingEventId = null;
+  save();
+  render();
+});
+
 
     const shoppingFormEl = $('#casaShoppingForm');
 
@@ -585,6 +621,23 @@
         render();
       })
     );
+
+    
+document.querySelectorAll('[data-event-edit]').forEach(el =>
+  el.addEventListener('click', () => {
+    editingEventId = el.dataset.eventEdit;
+    render();
+  })
+);
+
+const cancelEdit = $('#casaCancelEdit');
+
+if (cancelEdit) {
+  cancelEdit.addEventListener('click', () => {
+    editingEventId = null;
+    render();
+  });
+}
 
     document.querySelectorAll('[data-event-done]').forEach(el =>
   el.addEventListener('change', () => {
