@@ -34,98 +34,32 @@ window.VivaSync = (() => {
     return valor;
   }
 
-  function comparar(valor) {
-    return valor === null ? null : JSON.stringify(normalizar(valor));
+  function serializar(valor) {
+    return JSON.stringify(normalizar(valor));
   }
 
   function lerLocal(chave) {
     const valor = localStorage.getItem(chave);
-    return valor === null ? null : JSON.parse(valor);
+
+    if (valor === null) {
+      return { existe: false, valor: null, assinatura: null };
+    }
+
+    const dados = JSON.parse(valor);
+
+    return {
+      existe: true,
+      valor: dados,
+      assinatura: serializar(dados)
+    };
   }
 
   function lerBase() {
     return JSON.parse(localStorage.getItem(BASELINE_KEY) || "{}");
   }
 
-  async function sincronizar() {
-    const { data: userData, error: userError } =
-      await window.vivaSupabase.auth.getUser();
-
-    if (userError) throw userError;
-    if (!userData.user) throw new Error("Faça login no VIVA.");
-
-    const userId = userData.user.id;
-    const { data: remotos, error } = await window.vivaSupabase
-      .from(TABLE)
-      .select("data_key, data")
-      .eq("user_id", userId);
-
-    if (error) throw error;
-
-    const nuvem = new Map(
-      (remotos || []).map(item => [item.data_key, item.data])
-    );
-
-    const base = lerBase();
-    const conflitos = [];
-    const enviados = [];
-    const recebidos = [];
-
-    for (const chave of DATA_KEYS) {
-      const local = lerLocal(chave);
-      const remoto = nuvem.has(chave) ? nuvem.get(chave) : null;
-
-      const localAtual = comparar(local);
-      const remotoAtual = comparar(remoto);
-
-      if (!Object.prototype.hasOwnProperty.call(base, chave)) {
-        if (localAtual === null && remotoAtual !== null) {
-          localStorage.setItem(chave, JSON.stringify(remoto));
-          base[chave] = remotoAtual;
-          recebidos.push(chave);
-        } else if (localAtual !== null && remotoAtual === null) {
-          await gravar(chave, userId, local);
-          base[chave] = localAtual;
-          enviados.push(chave);
-        } else if (localAtual !== remotoAtual) {
-          conflitos.push(chave);
-        } else {
-          base[chave] = localAtual;
-        }
-
-        continue;
-      }
-
-      const anterior = base[chave];
-
-      if (localAtual === remotoAtual) {
-        base[chave] = localAtual;
-      } else if (localAtual === anterior) {
-        if (remotoAtual === null) {
-          localStorage.removeItem(chave);
-        } else {
-          localStorage.setItem(chave, JSON.stringify(remoto));
-        }
-
-        base[chave] = remotoAtual;
-        recebidos.push(chave);
-      } else if (remotoAtual === anterior) {
-        if (local === null) {
-          await remover(chave, userId);
-        } else {
-          await gravar(chave, userId, local);
-        }
-
-        base[chave] = localAtual;
-        enviados.push(chave);
-      } else {
-        conflitos.push(chave);
-      }
-    }
-
-    localStorage.setItem(BASELINE_KEY, JSON.stringify(base));
-
-    return { enviados, recebidos, conflitos };
+  function igual(a, b) {
+    return a === b;
   }
 
   async function gravar(chave, userId, valor) {
@@ -153,5 +87,146 @@ window.VivaSync = (() => {
     if (error) throw error;
   }
 
+  async function sincronizar() {
+    const { data: userData, error: userError } =
+      await window.vivaSupabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Faça login no VIVA.");
+
+    const userId = userData.user.id;
+
+    const { data: remotos, error } = await window.vivaSupabase
+      .from(TABLE)
+      .select("data_key, data")
+      .eq("user_id", userId);
+
+    if (error) throw error;
+
+    const nuvem = new Map(
+      (remotos || []).map(item => [item.data_key, item.data])
+    );
+
+    const base = lerBase();
+    const plano = [];
+    const conflitos = [];
+
+    // PRIMEIRA PASSAGEM:
+    // Analisa todos os dados sem alterar nada.
+
+    for (const chave of DATA_KEYS) {
+      const local = lerLocal(chave);
+      const remotoExiste = nuvem.has(chave);
+      const remotoValor = remotoExiste ? nuvem.get(chave) : null;
+      const remotoAssinatura = remotoExiste
+        ? serializar(remotoValor)
+        : null;
+
+      const localAssinatura = local.assinatura;
+      const baseExiste = Object.prototype.hasOwnProperty.call(base, chave);
+
+      let acao = "nenhuma";
+
+      if (!baseExiste) {
+        if (localAssinatura === remotoAssinatura) {
+          acao = "nenhuma";
+        } else if (!local.existe && remotoExiste) {
+          acao = "receber";
+        } else if (local.existe && !remotoExiste) {
+          acao = "enviar";
+        } else {
+          conflitos.push(chave);
+        }
+      } else {
+        const anterior = base[chave];
+
+        if (igual(localAssinatura, remotoAssinatura)) {
+          acao = "nenhuma";
+        } else if (igual(localAssinatura, anterior)) {
+          acao = "receber";
+        } else if (igual(remotoAssinatura, anterior)) {
+          acao = local.existe ? "enviar" : "excluir";
+        } else {
+          conflitos.push(chave);
+        }
+      }
+
+      plano.push({
+        chave,
+        acao,
+        local,
+        remotoExiste,
+        remotoValor,
+        remotoAssinatura
+      });
+    }
+
+    // Se houver conflito, não altera nenhum dado.
+
+    if (conflitos.length > 0) {
+      return {
+        enviados: [],
+        recebidos: [],
+        conflitos,
+        sincronizado: false
+      };
+    }
+
+    // SEGUNDA PASSAGEM:
+    // Só executa depois de analisar todas as chaves.
+
+    const enviados = [];
+    const recebidos = [];
+    const novaBase = { ...base };
+
+    // Primeiro, executa as alterações na nuvem.
+
+    for (const item of plano) {
+      if (item.acao === "enviar") {
+        await gravar(item.chave, userId, item.local.valor);
+        enviados.push(item.chave);
+      }
+
+      if (item.acao === "excluir") {
+        await remover(item.chave, userId);
+        enviados.push(item.chave);
+      }
+    }
+
+    // Depois, aplica os dados recebidos no computador.
+
+    for (const item of plano) {
+      if (item.acao === "receber") {
+        if (item.remotoExiste) {
+          localStorage.setItem(
+            item.chave,
+            JSON.stringify(item.remotoValor)
+          );
+        } else {
+          localStorage.removeItem(item.chave);
+        }
+
+        recebidos.push(item.chave);
+      }
+    }
+
+    // Atualiza a referência somente após concluir as operações.
+
+    for (const chave of DATA_KEYS) {
+      const local = lerLocal(chave);
+      novaBase[chave] = local.assinatura;
+    }
+
+    localStorage.setItem(BASELINE_KEY, JSON.stringify(novaBase));
+
+    return {
+      enviados,
+      recebidos,
+      conflitos: [],
+      sincronizado: true
+    };
+  }
+
   return { sincronizar };
 })();
+
