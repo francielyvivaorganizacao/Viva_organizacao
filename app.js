@@ -83,6 +83,7 @@ function modulePage(m) {
   if (m.id === "estudos") return window.VivaStudies.page();
   if (m.id === "metas") return window.VivaGoals.page();
   if (m.id === "marketing") return window.VivaMarketing.page();
+  if (m.id === "habitos") return window.VivaHabits.page();
   const notice = `<div class="notice">Esta área está na estrutura inicial. Os recursos, cadastros e relatórios serão implementados por etapas. Não insira informações reais ou confidenciais nesta demonstração.</div>`;
 
   const detail = {
