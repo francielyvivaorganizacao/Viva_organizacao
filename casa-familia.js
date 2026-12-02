@@ -223,18 +223,25 @@
       <h3>Compromissos cadastrados</h3>
 
       ${events.length ? events.map(e => `
-        <div class="item-row">
-          <div>
-            <strong>${esc(e.title)}</strong>
-            <small>
-              ${esc(e.type)} · ${dateBR(e.date)}
-              ${e.time ? ` às ${esc(e.time)}` : ''}
-              ${e.note ? ` · ${esc(e.note)}` : ''}
-            </small>
-          </div>
-          <button class="delete-link" type="button"
-            data-event-delete="${e.id}">Excluir</button>
-        </div>
+        <div class="item-row ${e.done ? 'is-done' : ''}">
+  <div>
+    <strong>${esc(e.title)}</strong>
+    <small>
+      ${esc(e.type)} · ${dateBR(e.date)}
+      ${e.time ? ` às ${esc(e.time)}` : ''}
+      ${e.note ? ` · ${esc(e.note)}` : ''}
+    </small>
+  </div>
+
+  <label class="casa-check">
+    <input type="checkbox" data-event-done="${e.id}"
+      ${e.done ? 'checked' : ''}>
+    <span>Concluído</span>
+  </label>
+
+  <button class="delete-link" type="button"
+    data-event-delete="${e.id}">Excluir</button>
+</div>
       `).join('') : '<p class="empty-note">Nenhum compromisso cadastrado.</p>'}
     </section>`;
   }
@@ -579,6 +586,17 @@
       })
     );
 
+    document.querySelectorAll('[data-event-done]').forEach(el =>
+  el.addEventListener('change', () => {
+    const event = data.events.find(x => x.id === el.dataset.eventDone);
+
+    if (event) {
+      event.done = el.checked;
+      save();
+      render();
+    }
+  })
+);
     document.querySelectorAll('[data-shopping-filter]').forEach(el =>
       el.addEventListener('click', () => {
         filter = el.dataset.shoppingFilter;
