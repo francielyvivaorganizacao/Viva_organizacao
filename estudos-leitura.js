@@ -396,10 +396,7 @@
       }
     };
   });
-}
-  window.VivaStudies.refresh();
-};
-    }
+
 
     const goalsForm = document.querySelector("#studyGoalsForm");
     if (goalsForm) {
