@@ -82,6 +82,34 @@ let editingId = null;
 
       const count = habits.filter(h => isCompleted(h, key)).length;
       history.push({ key, count });
+          const [year, month] = selectedMonth.split("-").map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const firstDay = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+
+    const monthDays = [];
+
+    let monthlyCompleted = 0;
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = [
+        year,
+        String(month).padStart(2, "0"),
+        String(day).padStart(2, "0")
+      ].join("-");
+
+      const count = habits.filter(h => isCompleted(h, key)).length;
+      monthlyCompleted += count;
+
+      monthDays.push({ key, day, count });
+    }
+
+    const possibleCompletions = habits.length * daysInMonth;
+    const monthlyPercentage = possibleCompletions
+      ? Math.round(monthlyCompleted / possibleCompletions * 100)
+      : 0;
+
+    const monthName = new Date(year, month - 1, 1)
+      .toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     }
 
     return `
@@ -89,7 +117,52 @@ let editingId = null;
         Cuide da sua rotina um dia de cada vez. Marque cada hábito quando concluir.
         Seus registros ficam salvos neste navegador.
       </div>
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Meu mês</h2>
+          <small>VISÃO MENSAL</small>
+        </div>
 
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+          <button class="secondary-btn" type="button" data-month-prev>Anterior</button>
+          <strong style="text-transform:capitalize;">${monthName}</strong>
+          <button class="secondary-btn" type="button" data-month-next>Próximo</button>
+        </div>
+
+        <div class="finance-summary">
+          <div class="finance-metric">
+            <span>Conclusões no mês</span>
+            <strong>${monthlyCompleted}</strong>
+          </div>
+          <div class="finance-metric">
+            <span>Progresso mensal</span>
+            <strong>${monthlyPercentage}%</strong>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin-top:18px;">
+          ${["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d => `
+            <strong style="font-size:12px;padding:6px 0;">${d}</strong>
+          `).join("")}
+
+          ${Array.from({length:firstDay}, () => `<span></span>`).join("")}
+
+          ${monthDays.map(day => `
+            <button type="button"
+              data-month-day="${day.key}"
+              class="secondary-btn"
+              style="min-width:0;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;${day.count ? "background:#eaf6f0;border-color:#4b9a79;" : ""}">
+              <span>${day.day}</span>
+              <small style="font-size:10px;">${day.count ? day.count + " ✓" : "·"}</small>
+            </button>
+          `).join("")}
+        </div>
+
+        <p class="storage-note" style="margin-top:14px;">
+          Os dias destacados indicam que pelo menos um hábito foi concluído.
+          Clique em um dia para consultar seus registros.
+        </p>
+      </section>
       <section class="panel">
         <div class="panel-heading">
           <h2>Meu dia</h2>
