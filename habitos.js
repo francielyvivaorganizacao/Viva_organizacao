@@ -323,7 +323,30 @@ let editingId = null;
         refresh();
       };
     });
+    document.querySelectorAll("[data-month-prev]").forEach(button => {
+      button.onclick = () => {
+        const [year, month] = selectedMonth.split("-").map(Number);
+        const date = new Date(year, month - 2, 1);
+        selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        refresh();
+      };
+    });
 
+    document.querySelectorAll("[data-month-next]").forEach(button => {
+      button.onclick = () => {
+        const [year, month] = selectedMonth.split("-").map(Number);
+        const date = new Date(year, month, 1);
+        selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        refresh();
+      };
+    });
+
+    document.querySelectorAll("[data-month-day]").forEach(button => {
+      button.onclick = () => {
+        selectedDate = button.dataset.monthDay;
+        refresh();
+      };
+    });
     const form = document.querySelector("#habitForm");
 
     if (form) {
