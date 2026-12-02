@@ -1,13 +1,18 @@
-
 (function () {
   const STORAGE_KEY = "viva_studies_v1";
 
   function loadData() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-        books: [],
-        studies: [],
-        goals: { daily: 30, weekly: 300 }
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      return {
+        ...stored,
+        books: Array.isArray(stored.books) ? stored.books : [],
+        studies: Array.isArray(stored.studies) ? stored.studies : [],
+        goals: {
+          daily: 30,
+          weekly: 300,
+          ...(stored.goals || {})
+        }
       };
     } catch (error) {
       return {
@@ -35,7 +40,11 @@
   }
 
   function today() {
-    return new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
   }
 
   function formatDate(value) {
@@ -44,14 +53,14 @@
   }
 
   function page() {
-    const completed = data.books.filter(b => b.status === "completed").length;
-    const minutes = data.studies.reduce((sum, s) => sum + Number(s.minutes || 0), 0);
-    const questions = data.studies.reduce((sum, s) => sum + Number(s.questions || 0), 0);
+    const completed = data.books.filter(
+      book => book.status === "completed"
+    ).length;
 
     return `
       <div class="notice">
-        Organize seus livros, estudos, metas e evolução em um só lugar.
-        Os registros ficam salvos neste navegador.
+        Organize seus livros, acompanhe suas leituras e mantenha seu histórico em um só lugar.
+        Seus registros ficam salvos neste navegador.
       </div>
 
       <div class="finance-summary">
@@ -62,14 +71,6 @@
         <div class="finance-metric">
           <span>Livros concluídos</span>
           <strong>${completed}</strong>
-        </div>
-        <div class="finance-metric">
-          <span>Tempo estudado</span>
-          <strong>${minutes} min</strong>
-        </div>
-        <div class="finance-metric">
-          <span>Questões resolvidas</span>
-          <strong>${questions}</strong>
         </div>
       </div>
 
@@ -132,7 +133,7 @@
             <div class="finance-row">
               <div class="finance-row-main">
                 <strong>${esc(book.title)}</strong>
-                <small>${esc(book.author || "Autor não informado")} · ${esc(book.category)}</small>
+                <small>${esc(book.author || "Autor não informado")} · ${esc(book.category || "Outros")}</small>
                 <small>
                   ${book.status === "completed" ? "Concluído" :
                     book.status === "reading" ? "Em andamento" : "Não iniciado"}
@@ -141,8 +142,8 @@
                 </small>
               </div>
               <div class="finance-row-value">
-                <button class="secondary-btn" data-book-edit="${book.id}">Editar</button>
-<button class="delete-link" data-book-delete="${book.id}">Excluir</button>
+                <button class="secondary-btn" type="button" data-book-edit="${esc(book.id)}">Editar</button>
+                <button class="delete-link" type="button" data-book-delete="${esc(book.id)}">Excluir</button>
               </div>
             </div>
           `).join("") : '<div class="empty-note">Sua biblioteca ainda está vazia.</div>'}
@@ -151,109 +152,12 @@
 
       <section class="panel">
         <div class="panel-heading">
-          <h2>Plano de estudos</h2>
-          <small>METAS</small>
-        </div>
-
-        <form id="studyGoalsForm" class="finance-form">
-          <label class="form-field">
-            <span>Meta diária (minutos)</span>
-            <input class="field" id="dailyGoal" type="number" min="1"
-              value="${data.goals.daily}" required>
-          </label>
-          <label class="form-field">
-            <span>Meta semanal (minutos)</span>
-            <input class="field" id="weeklyGoal" type="number" min="1"
-              value="${data.goals.weekly}" required>
-          </label>
-          <div class="finance-form-actions">
-            <button class="primary-btn" type="submit">Salvar metas</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="panel">
-        <div class="panel-heading">
-          <h2>Registrar estudo</h2>
-          <small>ATIVIDADES</small>
-        </div>
-
-        <form id="studyLogForm" class="finance-form">
-          <label class="form-field">
-            <span>Tipo</span>
-            <select class="field" id="studyType">
-              <option>Concurso</option>
-              <option>Curso</option>
-              <option>Conteúdo</option>
-              <option>Inglês</option>
-              <option>Outro</option>
-            </select>
-          </label>
-
-          <label class="form-field">
-            <span>Concurso, curso ou tema</span>
-            <input class="field" id="studyName" maxlength="100" required
-              placeholder="Ex.: Receita Federal">
-          </label>
-
-          <label class="form-field">
-            <span>Conteúdo estudado</span>
-            <input class="field" id="studyContent" maxlength="120"
-              placeholder="Ex.: Contabilidade geral">
-          </label>
-
-          <label class="form-field">
-            <span>Data</span>
-            <input class="field" id="studyDate" type="date" value="${today()}" required>
-          </label>
-
-          <label class="form-field">
-            <span>Tempo dedicado (minutos)</span>
-            <input class="field" id="studyMinutes" type="number" min="0" value="0">
-          </label>
-
-          <label class="form-field">
-            <span>Questões resolvidas</span>
-            <input class="field" id="studyQuestions" type="number" min="0" value="0">
-          </label>
-
-          <div class="finance-form-actions">
-            <button class="primary-btn" type="submit">Registrar estudo</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="panel">
-        <div class="panel-heading">
-          <h2>Histórico de estudos</h2>
-          <small>ACOMPANHAMENTO</small>
-        </div>
-
-        <div class="finance-list">
-          ${data.studies.length ? [...data.studies].sort((a, b) =>
-            b.date.localeCompare(a.date)).map(study => `
-            <div class="finance-row">
-              <div class="finance-row-main">
-                <strong>${esc(study.name)}</strong>
-                <small>${esc(study.type)} · ${formatDate(study.date)}</small>
-                <small>${esc(study.content || "Sem conteúdo especificado")}</small>
-                <small>${study.minutes} minutos · ${study.questions} questões</small>
-              </div>
-              <div class="finance-row-value">
-                <button class="delete-link" data-study-delete="${study.id}">Excluir</button>
-              </div>
-            </div>
-          `).join("") : '<div class="empty-note">Nenhum estudo registrado ainda.</div>'}
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-heading">
           <h2>Histórico de leitura</h2>
           <small>LIVROS CONCLUÍDOS</small>
         </div>
-        ${data.books.filter(b => b.status === "completed").length ?
-          data.books.filter(b => b.status === "completed").map(book => `
+
+        ${completed ?
+          data.books.filter(book => book.status === "completed").map(book => `
             <div class="item-row">
               <div>
                 <strong>${esc(book.title)}</strong>
@@ -272,152 +176,86 @@
   }
 
   function bind() {
-  const bookForm = document.querySelector("#studyBookForm");
-  let editingBookId = null;
+    const bookForm = document.querySelector("#studyBookForm");
+    let editingBookId = null;
 
-  if (bookForm) {
-    bookForm.onsubmit = event => {
-      event.preventDefault();
+    if (bookForm) {
+      bookForm.onsubmit = event => {
+        event.preventDefault();
 
-      const status = document.querySelector("#bookStatus").value;
-      const startDate = document.querySelector("#bookStart").value;
-      let endDate = document.querySelector("#bookEnd").value;
+        const status = document.querySelector("#bookStatus").value;
+        const startDate = document.querySelector("#bookStart").value;
+        let endDate = document.querySelector("#bookEnd").value;
 
-      if (status === "completed" && !endDate) {
-        endDate = today();
-      }
-
-      const bookData = {
-        title: document.querySelector("#bookTitle").value.trim(),
-        author: document.querySelector("#bookAuthor").value.trim(),
-        category: document.querySelector("#bookCategory").value,
-        status,
-        startDate,
-        endDate
-      };
-
-      if (editingBookId) {
-        const book = data.books.find(b => b.id === editingBookId);
-        if (book) {
-          Object.assign(book, bookData);
+        if (status === "completed" && !endDate) {
+          endDate = today();
         }
 
-        editingBookId = null;
-        bookForm.querySelector('button[type="submit"]').textContent = "Cadastrar livro";
-      } else {
-        data.books.push({
-          id: String(Date.now()),
-          ...bookData
-        });
-      }
+        const bookData = {
+          title: document.querySelector("#bookTitle").value.trim(),
+          author: document.querySelector("#bookAuthor").value.trim(),
+          category: document.querySelector("#bookCategory").value,
+          status,
+          startDate,
+          endDate
+        };
 
-      saveData();
-      window.VivaStudies.refresh();
-    };
-  }
+        if (editingBookId) {
+          const book = data.books.find(
+            item => String(item.id) === String(editingBookId)
+          );
 
-  document.querySelectorAll("[data-book-edit]").forEach(button => {
-    button.onclick = () => {
-      const book = data.books.find(b => b.id === button.dataset.bookEdit);
-      if (!book) return;
+          if (book) {
+            Object.assign(book, bookData);
+          }
 
-      editingBookId = book.id;
+          editingBookId = null;
+          bookForm.querySelector('button[type="submit"]').textContent = "Cadastrar livro";
+        } else {
+          data.books.push({
+            id: String(Date.now()),
+            ...bookData
+          });
+        }
 
-      document.querySelector("#bookTitle").value = book.title || "";
-      document.querySelector("#bookAuthor").value = book.author || "";
-      document.querySelector("#bookCategory").value = book.category || "";
-      document.querySelector("#bookStatus").value = book.status || "not_started";
-      document.querySelector("#bookStart").value = book.startDate || "";
-      document.querySelector("#bookEnd").value = book.endDate || "";
-
-      bookForm.querySelector('button[type="submit"]').textContent = "Salvar alterações";
-
-      document.querySelector("#studyBookForm").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    };
-  });
-
-  document.querySelectorAll("[data-book-delete]").forEach(button => {
-    button.onclick = () => {
-      if (confirm("Excluir este livro da biblioteca?")) {
-        data.books = data.books.filter(book => book.id !== button.dataset.bookDelete);
         saveData();
         window.VivaStudies.refresh();
-      }
-    };
-  });
-
-  const goalsForm = document.querySelector("#studyGoalsForm");
-  if (goalsForm) {
-    goalsForm.onsubmit = event => {
-      event.preventDefault();
-
-      data.goals = {
-        daily: Number(document.querySelector("#dailyGoal").value),
-        weekly: Number(document.querySelector("#weeklyGoal").value)
       };
+    }
 
-      saveData();
-      window.VivaStudies.refresh();
-      alert("Metas atualizadas!");
-    };
-  }
-
-  const logForm = document.querySelector("#studyLogForm");
-  if (logForm) {
-    logForm.onsubmit = event => {
-      event.preventDefault();
-
-      data.studies.push({
-        id: String(Date.now()),
-        type: document.querySelector("#studyType").value,
-        name: document.querySelector("#studyName").value.trim(),
-        content: document.querySelector("#studyContent").value.trim(),
-        date: document.querySelector("#studyDate").value,
-        minutes: Number(document.querySelector("#studyMinutes").value || 0),
-        questions: Number(document.querySelector("#studyQuestions").value || 0)
-      });
-
-      saveData();
-      window.VivaStudies.refresh();
-    };
-  }
-
-  document.querySelectorAll("[data-study-delete]").forEach(button => {
-    button.onclick = () => {
-      if (confirm("Excluir este registro de estudo?")) {
-        data.studies = data.studies.filter(
-          study => study.id !== button.dataset.studyDelete
+    document.querySelectorAll("[data-book-edit]").forEach(button => {
+      button.onclick = () => {
+        const book = data.books.find(
+          item => String(item.id) === button.dataset.bookEdit
         );
-        saveData();
-        window.VivaStudies.refresh();
-      }
-    };
-  });
 
+        if (!book || !bookForm) return;
 
-    
+        editingBookId = book.id;
 
-    
+        document.querySelector("#bookTitle").value = book.title || "";
+        document.querySelector("#bookAuthor").value = book.author || "";
+        document.querySelector("#bookCategory").value = book.category || "Outros";
+        document.querySelector("#bookStatus").value = book.status || "not_started";
+        document.querySelector("#bookStart").value = book.startDate || "";
+        document.querySelector("#bookEnd").value = book.endDate || "";
+
+        bookForm.querySelector('button[type="submit"]').textContent = "Salvar alterações";
+
+        bookForm.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      };
+    });
 
     document.querySelectorAll("[data-book-delete]").forEach(button => {
       button.onclick = () => {
         if (confirm("Excluir este livro da biblioteca?")) {
-          data.books = data.books.filter(book => book.id !== button.dataset.bookDelete);
-          saveData();
-          window.VivaStudies.refresh();
-        }
-      };
-          });
-    
-   
+          data.books = data.books.filter(
+            book => String(book.id) !== button.dataset.bookDelete
+          );
 
-    document.querySelectorAll("[data-study-delete]").forEach(button => {
-      button.onclick = () => {
-        if (confirm("Excluir este registro de estudo?")) {
-          data.studies = data.studies.filter(study => study.id !== button.dataset.studyDelete);
           saveData();
           window.VivaStudies.refresh();
         }
@@ -430,6 +268,7 @@
     bind,
     refresh: function () {
       const content = document.querySelector("#pageContent");
+
       if (content) {
         content.innerHTML = page();
         bind();
