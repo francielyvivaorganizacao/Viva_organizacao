@@ -37,3 +37,30 @@
 [hidden] {
   display: none !important;
 }
+
+/* Organização familiar: marcar compromisso como concluído */
+.casa-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--ink);
+  cursor: pointer;
+  margin-left: auto;
+  padding: 5px 10px;
+}
+
+.casa-check input[type="checkbox"] {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--lilac);
+  cursor: pointer;
+  flex: none;
+}
+
+.item-row.is-done > div strong {
+  text-decoration: line-through;
+  color: #9aa3b4;
+}
