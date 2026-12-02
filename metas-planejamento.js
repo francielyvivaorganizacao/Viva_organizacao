@@ -524,17 +524,17 @@
     const personal = document.getElementById("goalsPersonal");
     const professional = document.getElementById("goalsProfessional");
 
-    personal.onclick = () => {
-      areaAtiva = "pessoal";
-      editingId = null;
-      window.VivaGoals.refresh();
-    };
+    personal.addEventListener("click", () => {
+  areaAtiva = "pessoal";
+  editingId = null;
+  window.VivaGoals.refresh();
+});
 
-    professional.onclick = () => {
-      areaAtiva = "profissional";
-      editingId = null;
-      window.VivaGoals.refresh();
-    };
+professional.addEventListener("click", () => {
+  areaAtiva = "profissional";
+  editingId = null;
+  window.VivaGoals.refresh();
+});
 
     const form = document.getElementById("goalForm");
 
