@@ -1,3 +1,10 @@
+vivaRequireAuth().then(async (user) => {
+  if (!user) return;
+  agendaItems = await vivaLoadAgenda(user.id);
+  officeFinance = await vivaLoadOfficeFinance(user.id);
+  personalFinance = await vivaLoadPersonalFinance(user.id);
+  showModule("inicio");
+});
 const modules = [
   {id:"inicio",name:"Início",icon:"⌂",desc:"Visão geral",color:"#eeeaff",tone:"#7969c0"},
   {id:"agenda",name:"Agenda e rotina",icon:"▦",desc:"Compromissos e tarefas",color:"#eaf1ff",tone:"#4778c7"},
