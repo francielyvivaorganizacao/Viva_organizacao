@@ -6,9 +6,39 @@
   <meta name="theme-color" content="#263d72">
   <title>VIVA — Meu Sistema de Organização</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Tela de login (login + backup em nuvem). O app (#app) começa escondido
+       e só aparece depois do login, via vivaRequireAuth() no supabase.js. */
+    #loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#f5f7fb;padding:20px}
+    #loginScreen .login-card{background:#fff;border:1px solid #e7eaf1;border-radius:16px;box-shadow:0 8px 28px rgba(35,52,87,.08);max-width:380px;width:100%;padding:32px 28px;text-align:center}
+    #loginScreen .login-logo{width:52px;height:52px;border-radius:14px;background:#263d72;color:#fff;display:grid;place-items:center;font:800 26px Manrope,sans-serif;margin:0 auto 16px}
+    #loginScreen h1{font:800 22px Manrope,sans-serif;color:#26324a;margin:0 0 8px}
+    #loginScreen p{color:#78839a;font-size:13px;line-height:1.6;margin:0 0 18px}
+    #loginScreen form{display:grid;gap:10px;text-align:left}
+    #loginScreen label{font-size:12px;font-weight:600;color:#26324a}
+    #loginScreen .field{width:100%}
+    #loginError{color:#b3261e;font-size:12px;min-height:16px;margin:0}
+    #loginScreen .primary-btn,#loginScreen .secondary-btn{width:100%}
+  </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">V</div>
+      <h1>Bem-vinda ao VIVA</h1>
+      <p>Entre com seu e-mail e senha para acessar seu espaço.</p>
+      <form id="loginForm">
+        <label for="loginEmail">E-mail</label>
+        <input class="field" id="loginEmail" type="email" required placeholder="Seu e-mail">
+        <label for="loginPassword">Senha</label>
+        <input class="field" id="loginPassword" type="password" required placeholder="Sua senha">
+        <p id="loginError" role="alert"></p>
+        <button class="primary-btn" type="submit" id="loginSubmit">Entrar</button>
+        <button class="secondary-btn" type="button" id="signupBtn">Criar conta</button>
+      </form>
+    </div>
+  </div>
+  <div class="app-shell" id="app" style="display:none">
     <aside class="sidebar" id="sidebar">
       <div class="brand"><span class="brand-mark">V</span><div><strong>VIVA</strong><small>Meu Sistema de Organização</small></div></div>
       <div class="nav-label">MENU PRINCIPAL</div>
@@ -20,7 +50,7 @@
       <header class="topbar">
         <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
         <div class="breadcrumb">Meu espaço <span>/</span> <strong id="breadcrumbCurrent">Início</strong></div>
-        <div class="top-actions"><span class="date-label" id="todayLabel"></span><div class="avatar">FS</div></div>
+        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="secondary-btn" id="logoutBtn" type="button">Sair</button><div class="avatar">FS</div></div>
       </header>
 
       <section class="content">
@@ -34,13 +64,14 @@
     </main>
   </div>
   <div class="mobile-overlay" id="overlay"></div>
-  <script src="clientes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="auth-ui.js"></script>
+<script src="clientes.js"></script>
 <script src="contratos.js"></script>
 <script src="cobrancas.js"></script>
 <script src="agenda-fiscal.js"></script>
 <script src="estudos-leitura.js"></script>
 <script src="app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="sb_publishable_7hPZbWz6qxPEZS8mPjfZ6w_82ggxtIb"></script>
 </body>
 </html>
