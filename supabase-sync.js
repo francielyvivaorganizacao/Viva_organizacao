@@ -87,7 +87,21 @@ window.VivaSync = (() => {
     if (error) throw error;
   }
 
+  // Guarda: se uma sincronização já está rodando (ex.: o app.js migra e o
+  // auth-ui.js prepara o acesso ao mesmo tempo), a segunda espera a
+  // primeira em vez de rodar em paralelo e disputar a mesma base.
+  let sincronizacaoEmAndamento = null;
   async function sincronizar() {
+    if (sincronizacaoEmAndamento) return sincronizacaoEmAndamento;
+    sincronizacaoEmAndamento = sincronizarInterno();
+    try {
+      return await sincronizacaoEmAndamento;
+    } finally {
+      sincronizacaoEmAndamento = null;
+    }
+  }
+
+  async function sincronizarInterno() {
     const { data: userData, error: userError } =
       await window.vivaSupabase.auth.getUser();
 

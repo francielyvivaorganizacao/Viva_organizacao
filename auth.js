@@ -11,6 +11,17 @@ window.VivaAuth = {
     return data;
   },
 
+  async criarConta(email, senha) {
+    const { data, error } =
+      await window.vivaSupabase.auth.signUp({
+        email,
+        password: senha
+      });
+
+    if (error) throw error;
+    return data;
+  },
+
   async sair() {
     const { error } = await window.vivaSupabase.auth.signOut();
     if (error) throw error;
