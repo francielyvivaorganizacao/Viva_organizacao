@@ -9,7 +9,7 @@
 // 1) Cole a chave anon aqui. Ela está em Supabase > Settings > API > Project API keys > anon public.
 //    É a chave PÚBLICA. Nunca cole a service_role aqui.
 const SUPABASE_URL = "https://mhmlyqxmydjclkazggfl.supabase.co";
-const SUPABASE_ANON_KEY = "COLE_AQUI_SUA_CHAVE_ANON";
+const SUPABASE_ANON_KEY = "sb_publishable_7hPZbWz6qxPEZS8mPjfZ6w_82ggxtIb";
 
 // Marcador para testar no console: digite window.__vivaSupabaseLoaded
 // Se der true, este arquivo carregou. Se der undefined, ele não chegou na página.
