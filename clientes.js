@@ -10,15 +10,22 @@
     }
   }
 
-  function save(clients) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-      return true;
-    } catch (error) {
-      alert("Não foi possível salvar os clientes neste navegador.");
-      return false;
+  
+function save(clients) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+
+    if (typeof window.vivaAgendarSyncNuvem === 'function') {
+      window.vivaAgendarSyncNuvem();
     }
+
+    return true;
+  } catch (error) {
+    alert("Não foi possível salvar os clientes neste navegador.");
+    return false;
   }
+}
+
 
   function escape(value) {
     return String(value || "").replace(/[&<>"']/g, char => ({
