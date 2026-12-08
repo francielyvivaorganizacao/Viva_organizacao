@@ -46,10 +46,15 @@
   let editingEventId = null;
   
   function save() {
-    localStorage.setItem(KEY, JSON.stringify(data));
-    const note = $('#casaSaveNote');
-    if (note) note.textContent = 'Salvo neste dispositivo.';
+  localStorage.setItem(KEY, JSON.stringify(data));
+
+  const note = $('#casaSaveNote');
+  if (note) note.textContent = 'Salvo neste dispositivo.';
+
+  if (typeof window.vivaAgendarSyncNuvem === 'function') {
+    window.vivaAgendarSyncNuvem();
   }
+}
 
   function dateBR(value) {
     if (!value) return '—';
