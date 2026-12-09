@@ -13,15 +13,19 @@
   };
 
   const save = charges => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(charges));
-      return true;
-    } catch {
-      alert("Não foi possível salvar as cobranças.");
-      return false;
-    }
-  };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(charges));
 
+    if (typeof window.vivaAgendarSyncNuvem === "function") {
+      window.vivaAgendarSyncNuvem();
+    }
+
+    return true;
+  } catch {
+    alert("Não foi possível salvar as cobranças.");
+    return false;
+  }
+};
   const money = value =>
     Number(value || 0).toLocaleString("pt-BR", {
       style: "currency",
