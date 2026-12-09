@@ -26,8 +26,12 @@
   let data = loadData();
 
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+  if (typeof window.vivaAgendarSyncNuvem === "function") {
+    window.vivaAgendarSyncNuvem();
   }
+}
 
   function esc(value) {
     return String(value || "").replace(/[&<>"']/g, char => ({
