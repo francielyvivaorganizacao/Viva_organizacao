@@ -50,14 +50,19 @@
   }
 
   function save(items) {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(items));
-      return true;
-    } catch {
-      alert("Não foi possível salvar os registros.");
-      return false;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+
+    if (typeof window.vivaAgendarSyncNuvem === "function") {
+      window.vivaAgendarSyncNuvem();
     }
+
+    return true;
+  } catch {
+    alert("Não foi possível salvar os registros.");
+    return false;
   }
+}
 
   function clients() {
     try {
