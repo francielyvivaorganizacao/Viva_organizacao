@@ -26,8 +26,12 @@ let selectedMonth = today().slice(0, 7);
 let editingId = null;
 
   function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits }));
+
+  if (typeof window.vivaAgendarSyncNuvem === "function") {
+    window.vivaAgendarSyncNuvem();
   }
+}
 
   function esc(value) {
     return String(value || "").replace(/[&<>"']/g, char => ({
